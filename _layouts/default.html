@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="{{ site.description | escape }}">
+    <title>{{ page.title | escape }} | {{ site.title | escape }}</title>
+    <style>
+      :root { color-scheme: light; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #172b3a; background: #f3f6fa; }
+      * { box-sizing: border-box; }
+      body { margin: 0; }
+      header { padding: 38px clamp(20px, 4vw, 64px); background: #102b3c; color: #fff; }
+      header p { max-width: 760px; color: #c4d9e7; line-height: 1.7; }
+      .eyebrow { color: #76e3ca; font-size: 12px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
+      h1 { margin: 12px 0; font-size: clamp(30px, 4vw, 48px); letter-spacing: -.035em; }
+      nav { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+      nav a { padding: 11px 16px; border: 1px solid #587488; border-radius: 8px; color: #fff; text-decoration: none; font-weight: 600; }
+      nav a:first-child { background: #76e3ca; color: #102b3c; border-color: #76e3ca; }
+      nav a:hover { outline: 2px solid #fff; outline-offset: 3px; }
+      main { width: 100%; padding: 28px clamp(20px, 4vw, 64px) 48px; }
+      .toolbar { display: flex; gap: 16px; flex-wrap: wrap; align-items: end; justify-content: space-between; margin-bottom: 20px; }
+      label { display: grid; gap: 8px; font-size: 14px; font-weight: 600; }
+      input { width: min(360px, 75vw); padding: 12px 14px; border: 1px solid #afbfcc; border-radius: 8px; font: inherit; background: #fff; color: #172b3a; }
+      #row-count { color: #526878; font-size: 14px; }
+      article { line-height: 1.7; }
+      article > h2 { margin-top: 32px; }
+      article a { color: #006c66; }
+      article code { background: #e5ecf2; padding: 2px 6px; border-radius: 4px; }
+      .table-scroll { max-height: 65vh; overflow: auto; border: 1px solid #d5dfe8; border-radius: 12px; background: #fff; box-shadow: 0 8px 28px #102b3c08; }
+      .table-scroll:focus { outline: 3px solid #008875; outline-offset: 3px; }
+      table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 14px; }
+      th, td { padding: 15px 18px; text-align: left; vertical-align: top; border-bottom: 1px solid #e6edf3; min-width: 130px; }
+      th { position: sticky; top: 0; background: #e9f1f7; color: #28485e; white-space: nowrap; z-index: 1; }
+      td:last-child { min-width: 300px; }
+      tbody tr:nth-child(even) { background: #f8fafc; }
+      tbody tr:hover { background: #eaf8f4; }
+      tbody tr:last-child td { border-bottom: 0; }
+      [hidden] { display: none !important; }
+      footer { padding: 20px clamp(20px, 4vw, 64px); border-top: 1px solid #d5dfe8; color: #526878; font-size: 13px; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <span class="eyebrow">GitHub Pages / live demo</span>
+      <h1>{{ page.title | escape }}</h1>
+      <p>A report that uses your browser's width, not a Gist-sized column. The table below is written in plain Markdown, rendered to HTML, and readable without JavaScript.</p>
+      <nav aria-label="Report links">
+        <a href="https://github.com/msyyc/table-demo/edit/main/index.md">Edit table on GitHub</a>
+        <a href="https://github.com/msyyc/table-demo/blob/main/index.md">View Markdown source</a>
+        <a href="https://raw.githubusercontent.com/msyyc/table-demo/main/index.md">Raw source for agents</a>
+      </nav>
+    </header>
+    <main>
+      <div class="toolbar" id="filter-controls" hidden>
+        <label for="table-filter">Filter sample rows
+          <input id="table-filter" type="search" placeholder="Try compute, preview, or ready..." aria-controls="report-table">
+        </label>
+        <span id="row-count" role="status" aria-live="polite"></span>
+      </div>
+      <article>{{ content }}</article>
+    </main>
+    <footer>Demonstration data only. This website and its source repository are public. Do not add confidential information.</footer>
+    <script>
+      const table = document.querySelector("article table");
+      if (table) {
+        table.id = "report-table";
+        const wrapper = document.createElement("div");
+        wrapper.className = "table-scroll";
+        wrapper.tabIndex = 0;
+        wrapper.setAttribute("role", "region");
+        wrapper.setAttribute("aria-label", "Sample report table; scroll horizontally to see all columns");
+        table.before(wrapper);
+        wrapper.append(table);
+        const rows = Array.from(table.querySelectorAll("tbody tr"));
+        const input = document.getElementById("table-filter");
+        const count = document.getElementById("row-count");
+        const filter = () => {
+          const query = input.value.trim().toLowerCase();
+          let visible = 0;
+          for (const row of rows) {
+            row.hidden = !row.textContent.toLowerCase().includes(query);
+            if (!row.hidden) visible++;
+          }
+          count.textContent = `${visible} of ${rows.length} rows`;
+        };
+        document.getElementById("filter-controls").hidden = false;
+        input.addEventListener("input", filter);
+        filter();
+      }
+    </script>
+  </body>
+</html>
